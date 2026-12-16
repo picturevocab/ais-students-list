@@ -267,6 +267,18 @@
             </div>
         </div>
 
+        <!-- Selected Grade Total -->
+        <div id="selected-grade-total" class="no-print hidden bg-gradient-to-r from-blue-600 to-blue-700 text-white p-4 sm:p-5 rounded-2xl shadow-sm mb-4 sm:mb-6 flex items-center justify-between">
+            <div>
+                <p class="text-[11px] sm:text-xs font-semibold text-blue-100 uppercase tracking-wider">Selected Grade</p>
+                <h3 id="selected-grade-name" class="text-lg sm:text-xl font-extrabold mt-0.5">Grade 7</h3>
+            </div>
+            <div class="text-right">
+                <p class="text-[11px] sm:text-xs font-semibold text-blue-100 uppercase tracking-wider">Total Students</p>
+                <h3 id="selected-grade-count" class="text-3xl sm:text-4xl font-extrabold mt-0.5">0</h3>
+            </div>
+        </div>
+
         <!-- Clean 3-Column Display Table -->
         <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
             <div class="overflow-x-auto custom-scrollbar">
@@ -548,11 +560,23 @@
             if (dateElem) dateElem.innerText = dateStr;
         }
 
+        function getGradeTotals() {
+            const totals = {};
+            classList.forEach(item => {
+                const g = parseBoysBatchCode(item.batch).gradeNum;
+                totals[g] = (totals[g] || 0) + (item.count || 0);
+            });
+            return totals;
+        }
+
         function renderGradeSidebar() {
             const container = document.getElementById('grade-pill-container');
+            const gradeTotals = getGradeTotals();
+            const allTotal = Object.values(gradeTotals).reduce((a, b) => a + b, 0);
             let html = `
                 <button onclick="setGradeFilter('ALL')" class="col-span-2 md:col-span-1 w-full text-left px-3 py-1.5 md:py-2 rounded-xl text-xs md:text-sm font-bold transition flex items-center justify-between ${currentGradeFilter === 'ALL' ? 'bg-blue-600 text-white shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}">
                     <span>All Grades (4-12)</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${currentGradeFilter === 'ALL' ? 'bg-white/20 text-white' : 'bg-slate-800 text-blue-300'}">${allTotal}</span>
                 </button>
             `;
 
@@ -562,10 +586,25 @@
                 html += `
                     <button onclick="setGradeFilter('${gradeKey}')" class="w-full text-left px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold transition flex items-center justify-between ${isSelected ? 'bg-blue-600 text-white shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}">
                         <span>Grade ${i}</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isSelected ? 'bg-white/20 text-white' : 'bg-slate-800 text-blue-300'}" title="Total students in Grade ${i}">${gradeTotals[i] || 0}</span>
                     </button>
                 `;
             }
             container.innerHTML = html;
+            renderGradeTotalsStrip(gradeTotals);
+        }
+
+        function renderGradeTotalsStrip(gradeTotals) {
+            const box = document.getElementById('selected-grade-total');
+            if (!box) return;
+            if (currentGradeFilter === 'ALL') {
+                box.classList.add('hidden');
+                return;
+            }
+            const g = parseInt(currentGradeFilter.replace('GR', ''), 10);
+            document.getElementById('selected-grade-name').innerText = `Grade ${g}`;
+            document.getElementById('selected-grade-count').innerText = gradeTotals[g] || 0;
+            box.classList.remove('hidden');
         }
 
         function setGradeFilter(grade) {
@@ -637,9 +676,35 @@
                 emptyState.classList.add('hidden');
             }
 
+            // Keep rows grouped by grade so each grade can show its own total
+            filtered = filtered
+                .map((item, idx) => ({ item, idx, g: parseBoysBatchCode(item.batch).gradeNum || 0 }))
+                .sort((a, b) => a.g - b.g || a.idx - b.idx)
+                .map(o => o.item);
+
+            const isFiltered = (progVal !== 'ALL' || searchVal);
+            const subtotalRow = (grade, total) => `
+                    <tr class="bg-blue-50/70 dark:bg-blue-950/40">
+                        <td colspan="2" class="py-2.5 px-4 sm:py-3 sm:px-6 font-extrabold text-blue-800 dark:text-blue-300 text-xs sm:text-sm uppercase tracking-wide">
+                            Grade ${grade} Total${isFiltered ? ' (filtered)' : ''}
+                        </td>
+                        <td class="py-2.5 px-4 sm:py-3 sm:px-6 text-right">
+                            <span class="inline-block px-3 py-0.5 sm:py-1 text-xs sm:text-sm font-extrabold text-white bg-blue-600 rounded-xl">${total}</span>
+                        </td>
+                    </tr>`;
+
             let rowsHtml = '';
+            let runningGrade = null;
+            let runningTotal = 0;
             filtered.forEach(item => {
                 let parsed = parseBoysBatchCode(item.batch);
+
+                if (runningGrade !== null && parsed.gradeNum !== runningGrade) {
+                    rowsHtml += subtotalRow(runningGrade, runningTotal);
+                    runningTotal = 0;
+                }
+                runningGrade = parsed.gradeNum;
+                runningTotal += (item.count || 0);
                 
                 let progBadge = '';
                 if (item.programme === "Qur'an") {
@@ -670,6 +735,8 @@
                     </tr>
                 `;
             });
+
+            if (runningGrade !== null) rowsHtml += subtotalRow(runningGrade, runningTotal);
 
             tbody.innerHTML = rowsHtml;
             lucide.createIcons();
