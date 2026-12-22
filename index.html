@@ -877,6 +877,7 @@
 #xo footer{text-align:right;font-size:9pt;color:#555}
 #xo .list{max-width:8in;margin:12px auto;background:#fff;padding:.3in}
 #xo .list td{height:.27in;font-size:10.5pt}#xo .list .sum td{font-weight:800;background:#f6f0df}
+#xo .list .prog td{font-weight:600;background:#fbf9f3}
 #xo .list h2{font-size:22pt;text-align:center}
 @media screen{#xo .xpage{zoom:var(--z,1)}}
 @media print{
@@ -905,8 +906,9 @@ function xoOpen(kind){
   if(kind==='labels')return xoLabels();
   const sum=a=>a.reduce((t,c)=>t+c.n,0);
   xq('xbody').innerHTML=`<div class="list"><h2 class="serif">Al Rowad International School</h2><p style="text-align:center">Boys Section: Class Student Count</p>
-  <table><thead><tr><th>Class</th><th>Batch</th><th>Program</th><th>Students</th></tr></thead><tbody>${grades.map(g=>{const a=all.filter(c=>c.g===g);return a.map(c=>`<tr><td>${c.name}</td><td>${c.batch}</td><td>${c.p}</td><td>${c.n}</td></tr>`).join('')+`<tr class="sum"><td colspan="3">Grade ${g} total (${a.length} classes)</td><td>${sum(a)}</td></tr>`}).join('')}<tr class="sum"><td colspan="3">Grand total (${all.length} classes)</td><td>${sum(all)}</td></tr></tbody></table><footer>English Dept</footer></div>`;
+  <table><thead><tr><th>Class</th><th>Batch</th><th>Program</th><th>Students</th></tr></thead><tbody>${grades.map(g=>{const a=all.filter(c=>c.g===g);return a.map(c=>`<tr><td>${c.name}</td><td>${c.batch}</td><td>${c.p}</td><td>${c.n}</td></tr>`).join('')+xoProg(a,`Grade ${g} `)+`<tr class="sum"><td colspan="3">Grade ${g} total (${a.length} classes)</td><td>${sum(a)}</td></tr>`}).join('')}${xoProg(all,'All grades: ')}<tr class="sum"><td colspan="3">Grand total (${all.length} classes)</td><td>${sum(all)}</td></tr></tbody></table><footer>English Dept</footer></div>`;
 }
+function xoProg(a,pre){return [['IGCSE','IG'],['SAT','SAT'],['AS(SCI)','AS'],['A2(SCI)','A2']].map(([k,t])=>{const m=a.filter(c=>c.p===k);return m.length?`<tr class="prog"><td colspan="3">${pre}${t} total (${m.length} classes)</td><td>${m.reduce((s,c)=>s+c.n,0)}</td></tr>`:''}).join('')}
 function xoClose(){xq('xo').style.display='none';document.body.classList.remove('xo-on');xq('xo-page').textContent=''}
 function xoLabels(){
   const s=xq('xsel').value,ex=xq('xex').value.replace(/&/g,'&amp;').replace(/</g,'&lt;'),v=xq('xdt').value,d=v?new Date(v+'T12:00'):null;
