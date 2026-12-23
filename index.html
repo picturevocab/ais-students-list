@@ -185,6 +185,7 @@
             <!-- Quick Action Buttons at Sidebar Bottom -->
             <div class="pt-4 mt-auto border-t border-slate-800 space-y-2">
                 <button onclick="xoOpen('labels')" class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl">Exam Envelope Labels</button>
+<button onclick="xoOpen('copies')" class="w-full py-2.5 text-xs font-semibold rounded-xl">Photocopy Labels</button>
 <button onclick="xoOpen('list')" class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl">Class Count List</button>
 <button onclick="window.print()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20 transition">
                     <i data-lucide="printer" class="w-4 h-4"></i>
@@ -875,6 +876,12 @@
 #xo th{background:#f6f0df!important;height:.34in}
 #xo .frame td{height:.56in}
 #xo footer{text-align:right;font-size:9pt;color:#555}
+#xo .quad{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:.3in}
+#xo .copy{min-height:0;border:2px solid #14213d;outline:1px solid #b8922e;outline-offset:-7px;padding:.18in .3in;display:flex;flex-direction:column;justify-content:space-between;text-align:center}
+#xo .chead{display:flex;align-items:center;gap:10px;justify-content:center;border-bottom:2px solid #b8922e;padding-bottom:4px;font-size:9pt}
+#xo .chead img{height:.6in}
+#xo .total{border:2px solid #14213d;background:#f6f0df;font-weight:600;font-size:13pt;display:flex;align-items:center;justify-content:center;gap:16px}
+#xo .total b{font-size:34pt;line-height:1.3}
 #xo .list{max-width:8in;margin:12px auto;background:#fff;padding:.3in}
 #xo .list td{height:.27in;font-size:10.5pt}#xo .list .sum td{font-weight:800;background:#f6f0df}
 #xo .list .prog td{font-weight:600;background:#fbf9f3}
@@ -904,11 +911,26 @@ function xoOpen(kind){
   xq('xo').style.display='block';xq('xo').style.setProperty('--z',Math.min(1,(innerWidth-24)/1056));
   document.body.classList.add('xo-on');
   if(kind==='labels')return xoLabels();
+  if(kind==='copies')return xoCopies();
   const sum=a=>a.reduce((t,c)=>t+c.n,0);
   xq('xbody').innerHTML=`<div class="list"><h2 class="serif">Al Rowad International School</h2><p style="text-align:center">Boys Section: Class Student Count</p>
   <table><thead><tr><th>Class</th><th>Batch</th><th>Program</th><th>Students</th></tr></thead><tbody>${grades.map(g=>{const a=all.filter(c=>c.g===g);return a.map(c=>`<tr><td>${c.name}</td><td>${c.batch}</td><td>${c.p}</td><td>${c.n}</td></tr>`).join('')+xoProg(a,`Grade ${g} `)+`<tr class="sum"><td colspan="3">Grade ${g} total (${a.length} classes)</td><td>${sum(a)}</td></tr>`}).join('')}${xoProg(all,'All grades: ')}<tr class="sum"><td colspan="3">Grand total (${all.length} classes)</td><td>${sum(all)}</td></tr></tbody></table><footer>English Dept</footer></div>`;
 }
 function xoProg(a,pre){return [['IGCSE','IG'],['SAT','SAT'],['AS(SCI)','AS'],['A2(SCI)','A2']].map(([k,t])=>{const m=a.filter(c=>c.p===k);return m.length?`<tr class="prog"><td colspan="3">${pre}${t} total (${m.length} classes)</td><td>${m.reduce((s,c)=>s+c.n,0)}</td></tr>`:''}).join('')}
+function xoCopies(){
+  const all=classList.map(xc).filter(c=>c.n>0),L=[];
+  [...new Set(all.map(c=>c.g))].forEach(g=>{const a=all.filter(c=>c.g===g),P=[['IGCSE','IG'],['SAT','SAT'],['AS(SCI)','AS'],['A2(SCI)','A2']];
+    const add=(m,t)=>m.length&&L.push({g,t,n:m.reduce((s,c)=>s+c.n,0)});
+    P.forEach(([k,t])=>add(a.filter(c=>c.p===k),t));add(a.filter(c=>!P.some(([k])=>k===c.p)),'')});
+  let out='';
+  for(let i=0;i<L.length;i+=4)out+=`<div class="xpage quad">${L.slice(i,i+4).map(l=>`<div class="copy">
+    <div class="chead"><img src="${XL}" alt="School logo"><div><div class="serif" style="font-size:16pt">Al Rowad International School</div>Boys Section · For Photocopying</div></div>
+    <div style="font-size:15pt;font-weight:600">Subject: English</div>
+    <div class="serif" style="font-size:38pt">Grade ${l.g}${l.t?' · '+l.t:''}</div>
+    <div class="total">Total Copies<b>${l.n}</b></div>
+    <div style="font-size:12pt"><b>Head of Dept:</b> Amanullah Khan</div></div>`).join('')}</div>`;
+  xq('xbody').innerHTML=out;
+}
 function xoClose(){xq('xo').style.display='none';document.body.classList.remove('xo-on');xq('xo-page').textContent=''}
 function xoLabels(){
   const s=xq('xsel').value,ex=xq('xex').value.replace(/&/g,'&amp;').replace(/</g,'&lt;'),v=xq('xdt').value,d=v?new Date(v+'T12:00'):null;
