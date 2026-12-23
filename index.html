@@ -200,7 +200,7 @@
 
     <!-- Main Content Area -->
     <main class="main-content-wrapper flex-1 p-3 sm:p-5 md:p-8 overflow-y-auto min-w-0">
-<div id="topbar" class="print:hidden"><button onclick="xoOpen('labels')">Exam Envelope Labels</button><button onclick="xoOpen('copies')">Photocopy Labels</button><button onclick="xoOpen('list')">Class Count List</button><button onclick="window.print()">Print Official Roster</button></div>
+<div id="topbar" class="print:hidden"><button onclick="xoOpen('labels')">Exam Envelope Labels</button><button onclick="xoOpen('copies')">Photocopy Labels</button><button onclick="xoOpen('blank')">Blank Label</button><button onclick="xoOpen('list')">Class Count List</button><button onclick="window.print()">Print Official Roster</button></div>
 
         <!-- Printable Letterhead Header (Only displays during print) -->
         <div class="print-only print-header">
@@ -899,13 +899,15 @@ function xoOpen(kind){
   const all=classList.map(xc),grades=[...new Set(all.map(c=>c.g))];
   xq('xo-page').textContent=`@page{size:${kind==='list'?'letter portrait;margin:.4in':'11in 8.5in;margin:0'}}`;
   let tools='';
+  if(kind==='blank')tools=`<label>Grade <input id="xgr" oninput="xoCopies()" placeholder="e.g. 10 IG" size="9"></label><label>Total copies <input id="xtot" type="number" min="0" oninput="xoCopies()" style="width:6em"></label>
+  <label>Labels to print <select id="xqty" onchange="xoCopies()"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>`;
   if(kind==='labels')tools=`<label>Exam <input id="xex" oninput="xoLabels()"></label><label>Date <input id="xdt" type="date" onchange="xoLabels()"></label>
   <label>Print <select id="xsel" onchange="xoLabels()"><option value="ALL">All classes</option>${grades.map(g=>`<option value="g${g}">All of Grade ${g}</option>`).join('')}${all.filter(c=>c.n>0).map(c=>`<option value="${c.name}">Class ${c.name}</option>`).join('')}</select></label>`;
   xq('xo').innerHTML=`<div class="bar">${tools}<button onclick="window.print()">Print</button><button onclick="xoClose()">Close</button></div><div id="xbody"></div>`;
   xq('xo').style.display='block';xq('xo').style.setProperty('--z',Math.min(1,(innerWidth-24)/1056));
   document.body.classList.add('xo-on');
   if(kind==='labels')return xoLabels();
-  if(kind==='copies')return xoCopies();
+  if(kind==='copies'||kind==='blank')return xoCopies();
   const sum=a=>a.reduce((t,c)=>t+c.n,0);
   xq('xbody').innerHTML=`<div class="list"><h2 class="serif">Al Rowad International School</h2><p style="text-align:center">Boys Section: Class Student Count</p>
   <table><thead><tr><th>Class</th><th>Batch</th><th>Program</th><th>Students</th></tr></thead><tbody>${grades.map(g=>{const a=all.filter(c=>c.g===g);return a.map(c=>`<tr><td>${c.name}</td><td>${c.batch}</td><td>${c.p}</td><td>${c.n}</td></tr>`).join('')+xoProg(a,`Grade ${g} `)+`<tr class="sum"><td colspan="3">Grade ${g} total (${a.length} classes)</td><td>${sum(a)}</td></tr>`}).join('')}${xoProg(all,'All grades: ')}<tr class="sum"><td colspan="3">Grand total (${all.length} classes)</td><td>${sum(all)}</td></tr></tbody></table><footer>English Dept</footer></div>`;
@@ -917,11 +919,14 @@ function xoCopies(){
     const add=(m,t)=>m.length&&L.push({g,t,n:m.reduce((s,c)=>s+c.n,0)});
     P.forEach(([k,t])=>add(a.filter(c=>c.p===k),t));add(a.filter(c=>!P.some(([k])=>k===c.p)),'')});
   let out='';
+  if(xq('xgr')){
+    const esc=v=>v.replace(/&/g,'&amp;').replace(/</g,'&lt;'),gr=esc(xq('xgr').value.trim()),n=esc(xq('xtot').value),gap='<span style="display:inline-block;width:1.4in;line-height:1;border-bottom:2px solid #14213d">&nbsp;</span>';
+    L.length=0;for(let i=0;i<+xq('xqty').value;i++)L.push({g:gr||gap,t:'',n:n||gap,blank:true});}
   for(let i=0;i<L.length;i+=4)out+=`<div class="xpage quad">${L.slice(i,i+4).map(l=>`<div class="copy">
     <div class="chead"><img src="${XL}" alt="School logo"><div><div class="serif" style="font-size:16pt">Al Rowad International School</div>Boys Section · For Photocopying</div></div>
     <div><div class="serif" style="font-size:22pt;color:#8a6b1c">Final Exam</div><div style="font-size:15pt;font-weight:600">Subject: English</div></div>
     <div class="serif" style="font-size:38pt">Grade ${l.g}${l.t?' · '+l.t:''}</div>
-    <div><div class="total">Total Copies<b>${l.n+5}</b></div><div style="font-size:10pt">${l.n} students + 5 spare</div></div>
+    <div><div class="total">Total Copies<b>${l.blank?l.n:l.n+5}</b></div><div style="font-size:10pt">${l.blank?'&nbsp;':l.n+' students + 5 spare'}</div></div>
     <div style="font-size:12pt"><b>Head of Dept:</b> Amanullah Khan</div></div>`).join('')}</div>`;
   xq('xbody').innerHTML=out;
 }
@@ -957,7 +962,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <script>document.querySelectorAll('aside .rounded-xl,header .rounded-lg').forEach(e=>{if(e.textContent.trim()==='AR'){const i=new Image();i.src=XL;i.alt='School logo';i.className='logo-img w-11 h-11';e.replaceWith(i)}})</script>
 <style>
 #topbar{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
-@media (min-width:1024px){#topbar{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:1024px){#topbar{grid-template-columns:repeat(5,1fr)}}
 #topbar button{padding:10px;border-radius:12px;font-size:12px;font-weight:700;background:#14213d;color:#f5f1e6;border:1px solid #b8922e}
 #topbar button:first-child{background:#b8922e;color:#14213d}
 @media print{#topbar{display:none!important}}
