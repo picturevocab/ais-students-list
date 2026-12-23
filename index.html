@@ -919,7 +919,7 @@ function xoCopies(){
   let out='';
   for(let i=0;i<L.length;i+=4)out+=`<div class="xpage quad">${L.slice(i,i+4).map(l=>`<div class="copy">
     <div class="chead"><img src="${XL}" alt="School logo"><div><div class="serif" style="font-size:16pt">Al Rowad International School</div>Boys Section · For Photocopying</div></div>
-    <div style="font-size:15pt;font-weight:600">Subject: English</div>
+    <div><div class="serif" style="font-size:22pt;color:#8a6b1c">Final Exam</div><div style="font-size:15pt;font-weight:600">Subject: English</div></div>
     <div class="serif" style="font-size:38pt">Grade ${l.g}${l.t?' · '+l.t:''}</div>
     <div class="total">Total Copies<b>${l.n}</b></div>
     <div style="font-size:12pt"><b>Head of Dept:</b> Amanullah Khan</div></div>`).join('')}</div>`;
