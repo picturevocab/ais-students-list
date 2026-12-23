@@ -936,7 +936,7 @@ function xoLabels(){
   const day=d?d.toLocaleDateString('en-GB',{weekday:'long'}):'',date=d?d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'';
   xq('xbody').innerHTML=classList.map(xc).filter(c=>c.n>0&&(s==='ALL'||s==='g'+c.g||s===c.name)).map(c=>`<div class="xpage"><div class="frame">
   <header><img src="${XL}" alt="School logo"><div class="serif" style="font-size:30pt">Al Rowad International School</div><div style="font-weight:600;font-size:11pt">Boys Section</div></header>
-  <div class="top"><div class="cls">Class<span class="big serif">${c.name}</span>${c.p} Program</div><div><div class="serif" style="font-size:24pt">${ex||'Exam:'}</div><div class="line">Day: ${day}</div><div class="line">Date: ${date}</div></div></div>
+  <div class="top"><div class="cls">Class<span class="big serif">${c.name}</span><b style="font-size:24pt;display:block">${({'IGCSE':'IG','SAT':'SAT','AS(SCI)':'AS','A2(SCI)':'A2'})[c.p]||''}</b></div><div><div class="serif" style="font-size:24pt">${ex||'Exam:'}</div><div class="line">Subject: English</div><div class="line">Day: ${day}</div><div class="line">Date: ${date}</div></div></div>
   <div class="counts"><div>Total students<b>${c.n}</b></div><div>Number present</div><div>Number absent</div></div>
   <table><tr><th style="width:2.5in">Stage</th><th>Name</th><th style="width:2.8in">Signature</th></tr><tr><td><b>Graded by</b></td><td></td><td></td></tr><tr><td><b>Moderated by</b></td><td></td><td></td></tr><tr><td><b>Final check (HOD)</b></td><td>Amanullah Khan</td><td></td></tr></table>
   <footer>English Dept</footer></div></div>`).join('');
