@@ -184,13 +184,6 @@
 
             <!-- Quick Action Buttons at Sidebar Bottom -->
             <div class="pt-4 mt-auto border-t border-slate-800 space-y-2">
-                <button onclick="xoOpen('labels')" class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl">Exam Envelope Labels</button>
-<button onclick="xoOpen('copies')" class="w-full py-2.5 text-xs font-semibold rounded-xl">Photocopy Labels</button>
-<button onclick="xoOpen('list')" class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl">Class Count List</button>
-<button onclick="window.print()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20 transition">
-                    <i data-lucide="printer" class="w-4 h-4"></i>
-                    <span>Print Official Roster</span>
-                </button>
                 <div class="grid grid-cols-2 gap-2">
                     <button onclick="openImportModal()" class="py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium rounded-xl flex items-center justify-center gap-1.5 transition">
                         <i data-lucide="file-up" class="w-3.5 h-3.5"></i>
@@ -207,6 +200,7 @@
 
     <!-- Main Content Area -->
     <main class="main-content-wrapper flex-1 p-3 sm:p-5 md:p-8 overflow-y-auto min-w-0">
+<div id="topbar" class="print:hidden"><button onclick="xoOpen('labels')">Exam Envelope Labels</button><button onclick="xoOpen('copies')">Photocopy Labels</button><button onclick="xoOpen('list')">Class Count List</button><button onclick="window.print()">Print Official Roster</button></div>
 
         <!-- Printable Letterhead Header (Only displays during print) -->
         <div class="print-only print-header">
@@ -961,5 +955,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 }
 </style>
 <script>document.querySelectorAll('aside .rounded-xl,header .rounded-lg').forEach(e=>{if(e.textContent.trim()==='AR'){const i=new Image();i.src=XL;i.alt='School logo';i.className='logo-img w-11 h-11';e.replaceWith(i)}})</script>
+<style>
+#topbar{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
+@media (min-width:1024px){#topbar{grid-template-columns:repeat(4,1fr)}}
+#topbar button{padding:10px;border-radius:12px;font-size:12px;font-weight:700;background:#14213d;color:#f5f1e6;border:1px solid #b8922e}
+#topbar button:first-child{background:#b8922e;color:#14213d}
+@media print{#topbar{display:none!important}}
+</style>
 </body>
 </html>
